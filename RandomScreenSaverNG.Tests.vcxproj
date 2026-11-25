@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only; © 2026 MorpheusUK. All Rights Reserved. -->
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+ <PropertyGroup><UnitTestBuild>true</UnitTestBuild></PropertyGroup>
+ <Import Project="RandomScreenSaverNG.vcxproj" />
+ <PropertyGroup><ProjectGuid>{327AEBC8-149E-4DF2-A585-D48FD7CB07EE}</ProjectGuid><ProjectSubType>NativeUnitTestProject</ProjectSubType><IsTestProject>true</IsTestProject></PropertyGroup>
+</Project>

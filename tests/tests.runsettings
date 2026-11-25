@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only; © 2026 MorpheusUK. All Rights Reserved. -->
+<RunSettings>
+ <RunConfiguration><MaxCpuCount>1</MaxCpuCount><TargetPlatform>x64</TargetPlatform><TestSessionTimeout>120000</TestSessionTimeout></RunConfiguration>
+</RunSettings>
