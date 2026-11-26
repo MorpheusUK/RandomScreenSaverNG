@@ -1,55 +1,97 @@
 # Random Screen Saver NG
 
-© 2026 MorpheusUK. All Rights Reserved.
+**A lightweight screen saver launcher for Windows 11 that brings your favourite screen savers together.**
 
-Licensed under the GNU General Public License, version 3 only (SPDX: GPL-3.0-only). You may redistribute and modify this program under that license. This program is provided without warranty, including the implied warranties of merchantability or fitness for a particular purpose. See [LICENSE](LICENSE) for the full terms.
+Choose the screen savers you want to use, arrange a playback list, and let Random Screen Saver NG pick one at random or work through them in order. It runs both 32-bit and 64-bit Windows screen savers from one native 64-bit application.
 
-A native x64 C++/Win32 screen saver launcher for Windows 11. Runs x86 and x64 .scr files as separate processes. No .NET, WebView or separately installed C++ runtime is required.
+Written in C++ with the Win32 API, it needs no .NET, WebView, or separately installed Visual C++ runtime. No third-party screen savers are bundled.
 
-Screen saver lists use the published display name from string resource 1, with the filename as a fallback if that resource is absent. Names are read as resources without executing the saver, for both x86 and x64 files. Architecture tags and the full-path display remain available.
+## Features
 
-## Build
-Open RandomScreenSaverNG.vcxproj in Visual Studio 2022 (Desktop development with C++ / Windows SDK), select Release / x64, or run:
+- **Your own playback list:** add individual savers, add all, remove all, and change their order.
+- **Random or ordered playback:** avoid immediate random repeats, or continue through the list between sessions.
+- **Optional timed switching:** change savers at a chosen interval, subject to Windows password-protection settings.
+- **Configure and preview:** open a saver's settings, try an embedded preview, or run it full screen.
+- **Friendly names:** show the names published by the savers, with architecture tags and full paths available to distinguish them.
+- **Duplicate detection:** identical copies appear once, including copies in System32 and SysWOW64. Different builds remain separate.
+- **Additional folders:** find savers installed outside the usual Windows locations.
+- **Light, dark, or follow Windows:** native theming powered by [darkmodelib](https://github.com/ozone10/darkmodelib).
+- **Native installer:** an Inno Setup wizard that follows the Windows light/dark appearance.
 
-    powershell -ExecutionPolicy Bypass -File .\build.ps1
+## Requirements
 
-The script builds dist\RandomScreenSaverNG.scr and the Inno Setup 7 installer in dist. Pass -SkipInstaller to build only the saver. A source snapshot of darkmodelib from I:\darkmodelib is included in third_party; it is compiled unchanged and statically linked. The installer uses WizardStyle=modern dynamic.
+- Windows 11 on an x64 PC.
+- At least one compatible Windows `.scr` screen saver to play.
+- Administrator access to install or uninstall the application.
 
-## Install and use
-Run the x64 Setup executable. It installs the launcher to Program Files and a self-contained copy in the native Windows System32 folder so Windows Screen Saver Settings discovers it. Installation requires administrator rights. The installer does not select a saver or change lock/password/timeout settings automatically.
+The launcher is 64-bit; the savers it launches can be either 32-bit or 64-bit. Compatibility, graphics requirements, and multi-monitor rendering also depend on each individual saver.
 
-Open Configure Random Screen Saver NG from Start. Add savers to your playback list, choose appearance and playback options, then Save. Select Random Screen Saver NG in Windows Screen Saver Settings and choose your idle timeout and lock-on-resume preference there.
+## Installation
 
-Use Add all to append every available saver without duplicates and Remove all to clear the playback list. Existing entries keep their order when adding all. Cancel discards bulk edits as well as individual changes.
+1. Run the x64 Setup executable supplied with a release, or [build it yourself](#building-from-source).
+2. Open **Configure Random Screen Saver NG** from the Start menu.
+3. Add savers to your playback list, choose your options, and click **Save**.
+4. Open Windows **Screen Saver Settings** and select **Random Screen Saver NG**.
+5. Set your idle timeout and preferred lock-on-resume option in Windows.
 
-Discovery scans .scr files in Windows, native System32, SysWOW64, the launcher's folder, registry current/policy saver paths and .scr App Paths entries in both registry views. Windows has no universal registry catalog of all savers; add any other install folders in the additional-folders box (one per line). Scans are nonrecursive. Refresh applies folder edits; Save persists them. The launcher excludes itself, deduplicates paths and byte-identical file contents, and accepts only x86/x64 executable PE .scr files. Architecture tags and the path display distinguish duplicate names. Selected files remain listed as unavailable if moved or removed. Identical copies (including copies in System32 and SysWOW64) appear once; different builds remain separate. Existing playback lists collapse identical copies while preserving the first selected path and playback order. These changes persist when you Save.
+The installer makes the launcher available in the Windows screen saver list. It does not automatically select it or change your timeout or security settings.
 
-Configure opens the selected saver's own settings. Preview opens an embedded preview window; Full screen starts that saver directly. Some third-party savers do not implement /p preview or /c configuration. Their rendering, monitor coverage and compatibility are controlled by the saver itself.
+To remove it, use Windows' installed-apps list or the Start menu uninstall shortcut. Your third-party savers and saved configuration are preserved.
 
-Random playback avoids immediate repeats, including across sessions. List order remembers the last successfully launched saver and continues at the next entry. Without timed switching, a saver runs until input or its own exit. Timed switching rotates through the list. For conservative compatibility with Windows secure screen saver behaviour, full-screen timed switching is suspended when Windows password protection is enabled (or its state cannot be read). Do not disable your desired security settings merely to enable rotation. The launcher never changes them.
+## Using the launcher
 
-Input ends full-screen playback. A black background covers the virtual desktop while children start or when no selected saver is usable. If a child exits, the launcher also exits. Invalid or unlaunchable entries are skipped during launch. Child processes and descendants are contained in kill-on-close jobs and cleaned up when preview or playback ends. Savers that require elevation or breakaway processes may not work.
+Select a saver in either list to see its full path. Use **Add**, **Remove**, **Add all**, **Remove all**, **Move up**, and **Move down** to organise playback. **Configure** opens the selected saver's own settings; **Preview** and **Full screen** let you try it before saving.
 
-Settings are per user at %LOCALAPPDATA%\RandomScreenSaverNG\settings.ini; Cancel discards edits. Playback position is in HKCU\Software\RandomScreenSaverNG\LastSaver. Uninstall preserves user configuration and third-party savers. Light, Dark and Follow Windows affect the configuration UI, not the launched saver.
+If a saver is missing, add its folder using **Browse**, or enter one folder per line under **Additional folders**, then click **Refresh**. Subfolders are not scanned. Click **Save** to keep changes, or **Cancel** to discard them.
 
-## Command line
-- No argument, /c, /c:HWND: configuration.
-- /s: full screen.
-- /p HWND or /p:HWND: embedded Windows preview.
-- /a: legacy password-change request, returns without changing Windows security.
+With timed switching off, one saver runs until you return or the saver exits. With it on, the launcher rotates at the chosen interval. **Full-screen timed switching is suspended while Windows password protection is enabled, or when its state cannot be read.** Keep your preferred security settings; Windows remains responsible for locking on resume.
 
-## Dependencies and licensing
-The application is licensed under GPL v3. The distribution includes LICENSE.txt and RandomScreenSaverNG-1.0.3-source.zip containing the complete corresponding source, dependency source and build/installation scripts. Distribute the corresponding source archive together with binary releases.
+Some older savers do not support embedded preview or configuration. The selected appearance applies to the launcher, while each saver controls its own appearance. An empty or unusable playback list displays a black screen.
 
-darkmodelib, copyright (c) 2025-2026 ozone10, is included unmodified under MPL-2.0 with MIT portions. See third_party/darkmodelib/LICENSE.md and LICENSE-MIT.md; both notices are distributed with binaries. Corresponding library source is in third_party/darkmodelib. Distribute that source alongside binary releases to satisfy MPL source availability obligations. This project includes no third-party screen savers.
+For command-line options, configuration locations, discovery rules, and troubleshooting, see the [technical notes](docs/technical-notes.md).
 
-Release binaries are unsigned. Code signing and tests against your installed third-party savers are needed before broad distribution.
+## Building from source
 
-## Verification
-Run `powershell -ExecutionPolicy Bypass -File .\test.ps1` to build the application, run the Microsoft C++ unit test framework suite, and run the native integration checks. Visual Studio's C++ testing tools are required. The 14 independent unit tests cover multi-chunk content comparison, same-size different files, missing/locked files, duplicate order, unavailable paths, Unicode settings and saved-list migration, invalid persisted options, folder parsing, failed launches, display-name resources and fallback names, and bulk selection. Unit tests use temporary data under build/unit-state and do not launch third-party savers. Results are written to build/test-results/unit-tests.trx. Open RandomScreenSaverNG.Tests.vcxproj in Visual Studio to use Test Explorer; tests are built into a separate DLL and add no runtime dependencies to the application.
+Install these tools:
 
-Run .\test.ps1 for native integration checks: x64 PE output, self exclusion, invalid-file filtering, Unicode settings round-trip, Windows x86 and x64 child launching and job cleanup, discovery, content deduplication, saved-list migration, and bulk-list operations. The tests store their settings under build/test-state and do not change your Windows screen saver settings. Windows' built-in System32 and SysWOW64 scrnsave.scr files are required for these checks.
+- **Visual Studio 2022** with **Desktop development with C++**, the MSVC v143 build tools, and a Windows SDK.
+- **Inno Setup 7** to build the installer.
+- Visual Studio's **C++ testing tools** to run the unit tests.
 
+From a PowerShell window in the repository root:
 
+```powershell
+# Build the screen saver, installer, and corresponding source archive
+powershell -ExecutionPolicy Bypass -File .\build.ps1
 
+# Build the screen saver and distribution files without the installer
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -SkipInstaller
+```
 
+Outputs are written to `dist/`. The scripts currently use the default Visual Studio 2022 **Community** and **Inno Setup 7** installation paths; adjust them if your tools are installed elsewhere.
+
+You can also open `RandomScreenSaverNG.vcxproj` in Visual Studio and build **Release / x64**. The darkmodelib source is included in `third_party/`; no separate checkout is required.
+
+## Tests
+
+Run the unit tests and native integration checks from the repository root:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\test.ps1
+```
+
+The Microsoft C++ unit tests cover duplicate detection, display names, settings, folder parsing, and list operations. Integration checks also exercise Windows' built-in 32-bit and 64-bit savers and process cleanup. Test results are saved to `build/test-results/unit-tests.trx`.
+
+To use Visual Studio's Test Explorer, open `RandomScreenSaverNG.Tests.vcxproj`. See the [test details](docs/technical-notes.md#testing) for prerequisites and data locations.
+
+## License and acknowledgements
+
+**© 2026 MorpheusUK. All Rights Reserved.**
+
+Random Screen Saver NG is licensed under the **GNU General Public License, version 3 only** (`GPL-3.0-only`). You may use, modify, and redistribute it under the terms of the [license](LICENSE). Binary distributions include the license and complete corresponding source archive.
+
+Dark mode support uses **darkmodelib**, © 2025–2026 ozone10, provided under [MPL-2.0](third_party/darkmodelib/LICENSE.md) with [MIT-licensed portions](third_party/darkmodelib/LICENSE-MIT.md). Its source and notices are retained. Third-party screen savers remain subject to their own licenses.
+
+## Warranty and liability
+
+This software is provided **without warranty**, to the extent permitted by applicable law, including without implied warranties of merchantability or fitness for a particular purpose. You assume the risk of using it. Except where applicable law requires otherwise or a written agreement provides otherwise, the copyright holders and other parties are not liable for damages arising from its use or inability to be used. See sections 15 and 16 of the [GPL v3 license](LICENSE) for the full terms.

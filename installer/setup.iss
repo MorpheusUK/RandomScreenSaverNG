@@ -25,6 +25,7 @@ UninstallDisplayIcon={app}\RandomScreenSaverNG.scr
 Source: "..\dist\RandomScreenSaverNG.scr"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\RandomScreenSaverNG.scr"; DestDir: "{sys}"; Flags: ignoreversion
 Source: "..\dist\README.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\dist\docs\*"; DestDir: "{app}\docs"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\dist\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\RandomScreenSaverNG-1.0.3-source.zip"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\darkmodelib-LICENSE*.txt"; DestDir: "{app}"; Flags: ignoreversion
