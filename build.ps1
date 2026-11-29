@@ -13,11 +13,12 @@ Copy-Item (Join-Path $root 'LICENSE') (Join-Path $root 'dist\LICENSE.txt')
 Copy-Item (Join-Path $root 'third_party\darkmodelib\LICENSE.md') (Join-Path $root 'dist\darkmodelib-LICENSE.txt')
 Copy-Item (Join-Path $root 'third_party\darkmodelib\LICENSE-MIT.md') (Join-Path $root 'dist\darkmodelib-LICENSE-MIT.txt')
 Compress-Archive -Path (Join-Path $root 'third_party\darkmodelib') -DestinationPath (Join-Path $root 'dist\darkmodelib-source.zip') -Force
-$sourcePaths = @('src', 'tests', 'docs', 'installer', 'third_party', 'RandomScreenSaverNG.vcxproj', 'RandomScreenSaverNG.Tests.vcxproj', 'build.ps1', 'test.ps1', 'README.md', 'LICENSE') | ForEach-Object { Join-Path $root $_ }
-Compress-Archive -Path $sourcePaths -DestinationPath (Join-Path $root 'dist\RandomScreenSaverNG-1.0.3-source.zip') -Force
+$sourcePaths = @('src', 'tests', 'docs', 'tools', 'installer', 'third_party', 'RandomScreenSaverNG.vcxproj', 'RandomScreenSaverNG.Tests.vcxproj', 'build.ps1', 'test.ps1', 'README.md', 'LICENSE') | ForEach-Object { Join-Path $root $_ }
+Compress-Archive -Path $sourcePaths -DestinationPath (Join-Path $root 'dist\RandomScreenSaverNG-1.0.4-source.zip') -Force
 if (!$SkipInstaller) {
     & 'C:\Program Files\Inno Setup 7\ISCC.exe' (Join-Path $root 'installer\setup.iss')
     if ($LASTEXITCODE) { throw "Installer build failed: $LASTEXITCODE" }
 }
+
 
 

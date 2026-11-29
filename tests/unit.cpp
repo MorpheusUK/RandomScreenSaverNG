@@ -16,6 +16,7 @@ public:
  TEST_METHOD_INITIALIZE(Initialize) {
   HMODULE module{};GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,reinterpret_cast<LPCWSTR>(&lower),&module);
   wchar_t path[32768]{};GetModuleFileNameW(module,path,32768);
+  instance=module;
   auto root=fs::path(path).parent_path().parent_path().parent_path();
   static unsigned sequence=0;directory=root/L"build"/L"unit-state"/(std::to_wstring(GetCurrentProcessId())+L"-"+std::to_wstring(++sequence));
   fs::create_directories(directory);settings=directory/L"settings.ini";executable=root/L"dist"/L"RandomScreenSaverNG.scr";config={};available.clear();activeList=IDC_AVAILABLE;
@@ -27,6 +28,26 @@ public:
  }
  TEST_METHOD(IdenticalRenamedFilesMatchAcrossReadChunks) {
   auto bytes=std::string(100000,'A');auto a=file(L"first.dat",bytes),b=file(L"renamed.dat",bytes);Assert::IsTrue(sameContents(a,b));
+ }
+ TEST_METHOD(AboutDialogIncludesBrandingLinkAndThemedAppearance) {
+  struct Activation {
+   HANDLE context=INVALID_HANDLE_VALUE;ULONG_PTR cookie{};
+   ~Activation(){if(cookie)DeactivateActCtx(0,cookie);if(context!=INVALID_HANDLE_VALUE)ReleaseActCtx(context);}
+  } activation;
+  auto manifest=(executable.parent_path().parent_path()/L"src"/L"app.manifest").wstring();ACTCTXW context{sizeof context};context.lpSource=manifest.c_str();activation.context=CreateActCtxW(&context);
+  Assert::IsTrue(activation.context!=INVALID_HANDLE_VALUE);Assert::IsTrue(ActivateActCtx(activation.context,&activation.cookie)!=FALSE);
+  INITCOMMONCONTROLSEX controls{sizeof controls,ICC_STANDARD_CLASSES|ICC_LINK_CLASS};InitCommonControlsEx(&controls);
+  dmlib::initDarkMode();config.theme=2;AboutDialog state;
+  HWND about=CreateDialogParamW(instance,MAKEINTRESOURCEW(IDD_ABOUT),nullptr,AboutProc,reinterpret_cast<LPARAM>(&state));
+  Assert::IsTrue(about!=nullptr,L"About dialog resource must load");
+  auto title=text(about,IDC_ABOUTTITLE),version=text(about,IDC_ABOUTVERSION),website=text(about,IDC_WEBSITE);
+  auto websiteLabel=text(about,IDC_WEBSITELABEL);wchar_t labelClass[32]{};GetClassNameW(GetDlgItem(about,IDC_WEBSITELABEL),labelClass,32);
+  bool normalLabelFont=SendDlgItemMessageW(about,IDC_WEBSITELABEL,WM_GETFONT,0,0)==SendDlgItemMessageW(about,IDC_ABOUTCOPYRIGHT,WM_GETFONT,0,0);
+  bool icon=SendMessageW(about,WM_GETICON,ICON_SMALL,0)!=0&&SendDlgItemMessageW(about,IDC_ABOUTICON,STM_GETIMAGE,IMAGE_ICON,0)!=0;
+  bool dark=dmlib::isThemeDark();config.theme=1;SendMessageW(about,WM_SETTINGCHANGE,0,0);bool light=!dmlib::isThemeDark();
+  DestroyWindow(about);
+  Assert::AreEqual(wstring(AppName),title);Assert::IsTrue(version.rfind(L"Version ",0)==0);Assert::IsTrue(website.find(Website)!=wstring::npos);Assert::IsTrue(icon);Assert::IsTrue(dark);Assert::IsTrue(light);
+  Assert::AreEqual(wstring(L"Website:"),websiteLabel);Assert::AreEqual(wstring(L"Static"),wstring(labelClass));Assert::IsTrue(normalLabelFont,L"Website label must match surrounding body text");Assert::IsTrue(website.find(L"Website:")==wstring::npos);
  }
  TEST_METHOD(DisplayNameUsesPublishedResourceRatherThanFilename) {
   auto renamed=directory/L"unrelated-filename.dat";fs::copy_file(executable,renamed);
@@ -79,3 +100,4 @@ public:
  }
 };
 }
+

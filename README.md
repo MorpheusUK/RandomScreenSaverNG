@@ -40,6 +40,8 @@ To remove it, use Windows' installed-apps list or the Start menu uninstall short
 
 ## Using the launcher
 
+Use **About**, next to **Help**, to view the version, copyright, license, dependency credit, and GitHub link. The application and installer share a monitor-and-shuffle icon.
+
 Select a saver in either list to see its full path. Use **Add**, **Remove**, **Add all**, **Remove all**, **Move up**, and **Move down** to organise playback. **Configure** opens the selected saver's own settings; **Preview** and **Full screen** let you try it before saving.
 
 If a saver is missing, add its folder using **Browse**, or enter one folder per line under **Additional folders**, then click **Refresh**. Subfolders are not scanned. Click **Save** to keep changes, or **Cancel** to discard them.
@@ -95,3 +97,5 @@ Dark mode support uses **darkmodelib**, © 2025–2026 ozone10, provided under [
 ## Warranty and liability
 
 This software is provided **without warranty**, to the extent permitted by applicable law, including without implied warranties of merchantability or fitness for a particular purpose. You assume the risk of using it. Except where applicable law requires otherwise or a written agreement provides otherwise, the copyright holders and other parties are not liable for damages arising from its use or inability to be used. See sections 15 and 16 of the [GPL v3 license](LICENSE) for the full terms.
+
+

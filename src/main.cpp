@@ -17,6 +17,7 @@
 namespace fs = std::filesystem;
 using std::wstring;
 constexpr wchar_t AppName[] = L"Random Screen Saver NG";
+constexpr wchar_t Website[] = L"https://github.com/MorpheusUK/RandomScreenSaverNG";
 HINSTANCE instance;
 fs::path executable, settings;
 struct Config { std::vector<wstring> selected, folders; int theme=0, minutes=15; bool random=true, timed=false; } config;
@@ -146,6 +147,50 @@ void theme(HWND h) {
  dmlib::setDarkWndSafe(h); dmlib::setWindowEraseBgSubclass(h); RedrawWindow(h,nullptr,nullptr,RDW_INVALIDATE|RDW_ERASE|RDW_ALLCHILDREN|RDW_FRAME);
 }
 wstring text(HWND h,int id) { HWND c=GetDlgItem(h,id); int n=GetWindowTextLengthW(c); wstring s(n+1,L'\0'); GetWindowTextW(c,s.data(),n+1);s.resize(n);return s; }
+void setAppIcons(HWND h) {
+ UINT dpi=GetDpiForWindow(h);
+ for(auto type:{ICON_SMALL,ICON_BIG}){int size=GetSystemMetricsForDpi(type==ICON_SMALL?SM_CXSMICON:SM_CXICON,dpi);auto icon=LoadImageW(instance,MAKEINTRESOURCEW(IDI_APP),IMAGE_ICON,size,size,LR_SHARED);SendMessageW(h,WM_SETICON,type,reinterpret_cast<LPARAM>(icon));}
+}
+struct AboutDialog {
+ HFONT heading{},version{},body{};
+ ~AboutDialog(){if(heading)DeleteObject(heading);if(version)DeleteObject(version);if(body)DeleteObject(body);}
+ void format(HWND h){
+  UINT dpi=GetDpiForWindow(h);
+  auto scale=[&](int value){return MulDiv(value,dpi,96);};
+  RECT window{0,0,scale(520),scale(470)};AdjustWindowRectExForDpi(&window,static_cast<DWORD>(GetWindowLongPtrW(h,GWL_STYLE)),FALSE,static_cast<DWORD>(GetWindowLongPtrW(h,GWL_EXSTYLE)),dpi);
+  SetWindowPos(h,nullptr,0,0,window.right-window.left,window.bottom-window.top,SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE);
+  auto normal=CreateFontW(-scale(14),0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Segoe UI");
+  SendMessageW(h,WM_SETFONT,reinterpret_cast<WPARAM>(normal),FALSE);for(HWND child=GetWindow(h,GW_CHILD);child;child=GetWindow(child,GW_HWNDNEXT))SendMessageW(child,WM_SETFONT,reinterpret_cast<WPARAM>(normal),TRUE);
+  if(body)DeleteObject(body);body=normal;
+  auto place=[&](int id,int x,int y,int width,int height){SetWindowPos(GetDlgItem(h,id),nullptr,scale(x),scale(y),scale(width),scale(height),SWP_NOZORDER|SWP_NOACTIVATE);};
+  // Match the established mRSS About layout in logical pixels, at every DPI.
+  place(IDC_ABOUTTITLE,18,20,484,34);place(IDC_ABOUTICON,228,68,64,64);place(IDC_ABOUTVERSION,18,146,484,24);
+  place(IDC_ABOUTCOPYRIGHT,18,188,484,22);place(IDC_WEBSITELABEL,18,220,70,24);place(IDC_WEBSITE,94,220,408,24);
+  place(IDC_ABOUTLICENSE,18,264,484,40);place(IDC_ABOUTWARRANTY,18,313,484,40);place(IDC_ABOUTCREDITS,18,364,484,40);place(IDOK,212,428,96,28);
+  auto title=CreateFontW(-MulDiv(24,dpi,96),0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Segoe UI");
+  auto bold=CreateFontW(-MulDiv(14,dpi,96),0,0,0,FW_BOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Segoe UI");
+  SendDlgItemMessageW(h,IDC_ABOUTTITLE,WM_SETFONT,reinterpret_cast<WPARAM>(title),TRUE);SendDlgItemMessageW(h,IDC_ABOUTVERSION,WM_SETFONT,reinterpret_cast<WPARAM>(bold),TRUE);
+  if(heading)DeleteObject(heading);if(version)DeleteObject(version);heading=title;version=bold;
+  int size=MulDiv(64,dpi,96);auto icon=LoadImageW(instance,MAKEINTRESOURCEW(IDI_APP),IMAGE_ICON,size,size,LR_SHARED);
+  RECT client{},image{};GetClientRect(h,&client);GetWindowRect(GetDlgItem(h,IDC_ABOUTICON),&image);MapWindowPoints(nullptr,h,reinterpret_cast<POINT*>(&image),2);
+  SetWindowPos(GetDlgItem(h,IDC_ABOUTICON),nullptr,(client.right-size)/2,image.top,size,size,SWP_NOZORDER|SWP_NOACTIVATE);SendDlgItemMessageW(h,IDC_ABOUTICON,STM_SETIMAGE,IMAGE_ICON,reinterpret_cast<LPARAM>(icon));setAppIcons(h);
+  SIZE ideal{};SendDlgItemMessageW(h,IDC_WEBSITE,LM_GETIDEALSIZE,client.right,reinterpret_cast<LPARAM>(&ideal));RECT link{};GetWindowRect(GetDlgItem(h,IDC_WEBSITE),&link);MapWindowPoints(nullptr,h,reinterpret_cast<POINT*>(&link),2);
+  if(ideal.cx>0){
+   auto label=GetDlgItem(h,IDC_WEBSITELABEL);auto dc=GetDC(label);auto font=reinterpret_cast<HFONT>(SendMessageW(label,WM_GETFONT,0,0));auto previous=SelectObject(dc,font);SIZE labelSize{};GetTextExtentPoint32W(dc,L"Website:",8,&labelSize);SelectObject(dc,previous);ReleaseDC(label,dc);
+   int gap=MulDiv(6,dpi,96),height=std::max(static_cast<int>(ideal.cy),static_cast<int>(link.bottom-link.top));
+   int width=std::min(static_cast<int>(ideal.cx)+MulDiv(4,dpi,96),static_cast<int>(client.right)-MulDiv(24,dpi,96)-static_cast<int>(labelSize.cx)-gap);int left=(client.right-labelSize.cx-gap-width)/2;
+   SetWindowPos(label,nullptr,left,link.top,labelSize.cx,height,SWP_NOZORDER|SWP_NOACTIVATE);SetWindowPos(GetDlgItem(h,IDC_WEBSITE),nullptr,left+labelSize.cx+gap,link.top,width,height,SWP_NOZORDER|SWP_NOACTIVATE);
+  }
+ }
+};
+INT_PTR CALLBACK AboutProc(HWND h,UINT msg,WPARAM w,LPARAM l) {
+ auto state=reinterpret_cast<AboutDialog*>(GetWindowLongPtrW(h,DWLP_USER));
+ if(msg==WM_INITDIALOG){state=reinterpret_cast<AboutDialog*>(l);SetWindowLongPtrW(h,DWLP_USER,l);state->format(h);theme(h);return TRUE;}
+ if(msg==WM_SETTINGCHANGE){theme(h);return TRUE;}
+ if(msg==WM_DPICHANGED&&state){auto rect=reinterpret_cast<RECT*>(l);SetWindowPos(h,nullptr,rect->left,rect->top,rect->right-rect->left,rect->bottom-rect->top,SWP_NOZORDER|SWP_NOACTIVATE);state->format(h);return TRUE;}
+ if(msg==WM_NOTIFY){auto notice=reinterpret_cast<NMHDR*>(l);if(notice&&notice->idFrom==IDC_WEBSITE&&(notice->code==NM_CLICK||notice->code==NM_RETURN)){if(reinterpret_cast<INT_PTR>(ShellExecuteW(h,L"open",Website,nullptr,nullptr,SW_SHOWNORMAL))<=32)dmlib::darkMessageBoxW(h,L"Could not open the GitHub page in your default browser.",AppName,MB_OK|MB_ICONERROR);return TRUE;}}
+ if(msg==WM_CLOSE||(msg==WM_COMMAND&&(LOWORD(w)==IDOK||LOWORD(w)==IDCANCEL))){EndDialog(h,0);return TRUE;}return FALSE;
+}
 std::vector<wstring> lines(const wstring& s) { std::vector<wstring> v; size_t start=0; while(start<s.size()){ auto end=s.find_first_of(L"\r\n",start);auto p=s.substr(start,end==wstring::npos?s.size()-start:end-start); auto first=p.find_first_not_of(L" \t");if(first!=wstring::npos){p=p.substr(first,p.find_last_not_of(L" \t")-first+1);if(!contains(v,p))v.push_back(p);}if(end==wstring::npos)break;start=end+1;}return v; }
 void populate(HWND h,int selected=-1) {
  SendDlgItemMessageW(h,IDC_AVAILABLE,LB_RESETCONTENT,0,0); SendDlgItemMessageW(h,IDC_SELECTED,LB_RESETCONTENT,0,0);
@@ -172,6 +217,7 @@ Child configureChild;
 INT_PTR CALLBACK ConfigProc(HWND h,UINT msg,WPARAM w,LPARAM) {
  switch(msg) {
  case WM_INITDIALOG: {
+  setAppIcons(h);
   for(auto s:{L"Random (no immediate repeat)",L"List order"})SendDlgItemMessageW(h,IDC_ORDER,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));
   for(auto s:{L"Follow Windows",L"Light",L"Dark"})SendDlgItemMessageW(h,IDC_THEME,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));
   SendDlgItemMessageW(h,IDC_ORDER,CB_SETCURSEL,config.random?0:1,0);SendDlgItemMessageW(h,IDC_THEME,CB_SETCURSEL,config.theme,0);
@@ -185,6 +231,7 @@ INT_PTR CALLBACK ConfigProc(HWND h,UINT msg,WPARAM w,LPARAM) {
   int id=LOWORD(w),event=HIWORD(w);
   if((id==IDC_AVAILABLE||id==IDC_SELECTED)&&(event==LBN_SELCHANGE||event==LBN_DBLCLK)){activeList=id;auto p=chosen(h);SetDlgItemTextW(h,IDC_STATUS,p.c_str());if(event!=LBN_DBLCLK)return TRUE;id=id==IDC_AVAILABLE?IDC_ADD:IDC_REMOVE;}
   switch(id){
+  case IDC_APPABOUT:{AboutDialog dialog;DialogBoxParamW(instance,MAKEINTRESOURCEW(IDD_ABOUT),h,AboutProc,reinterpret_cast<LPARAM>(&dialog));break;}
   case IDC_ADDALL:{for(const auto& saver:available)if(!contains(config.selected,saver.path))config.selected.push_back(saver.path);populate(h,config.selected.empty()?-1:0);activeList=IDC_SELECTED;break;}
   case IDC_REMOVEALL:config.selected.clear();populate(h);SetDlgItemTextW(h,IDC_STATUS,L"Playback list cleared. Add screen savers before saving, or leave empty for a black screen.");break;
   case IDC_ADD:{activeList=IDC_AVAILABLE;auto p=chosen(h);if(!p.empty()&&!contains(config.selected,p)){config.selected.push_back(p);populate(h,static_cast<int>(config.selected.size()-1));activeList=IDC_SELECTED;}break;}
@@ -195,7 +242,7 @@ INT_PTR CALLBACK ConfigProc(HWND h,UINT msg,WPARAM w,LPARAM) {
   case IDC_SETTINGS:case IDC_PREVIEW:case IDC_FULLSCREEN:{auto path=chosen(h);if(path.empty()){dmlib::darkMessageBoxW(h,L"Select a screen saver first.",AppName,MB_OK);break;}if(id==IDC_SETTINGS){if(!configureChild.start(path,L"/c:"+std::to_wstring(reinterpret_cast<UINT_PTR>(h))))showError(h,configureChild.error);else EnableWindow(GetDlgItem(h,IDC_SETTINGS),FALSE);}else{Preview p{path,id==IDC_FULLSCREEN};DialogBoxParamW(instance,MAKEINTRESOURCEW(IDD_PREVIEW),h,PreviewProc,reinterpret_cast<LPARAM>(&p));}break;}
   case IDC_THEME: if(event==CBN_SELCHANGE){config.theme=static_cast<int>(SendDlgItemMessageW(h,IDC_THEME,CB_GETCURSEL,0,0));theme(h);}break;
   case IDC_TIMED: EnableWindow(GetDlgItem(h,IDC_MINUTES),IsDlgButtonChecked(h,IDC_TIMED)==BST_CHECKED);break;
-  case IDC_APPHELP:dmlib::darkMessageBoxW(h,L"Add savers to your playback list, then Save. Select Random Screen Saver NG in Windows Screen Saver Settings.\n\nDiscovery scans Windows, System32, SysWOW64, this program's folder, registered current/App Paths savers and your additional folders (not subfolders). Both x86 and x64 savers are supported. Full paths distinguish duplicate names.\n\nWithout timed switching, one saver runs until you return. List order remembers the next saver between sessions; random avoids immediate repeats. Timed switching is suspended when Windows password protection is enabled. Empty or invalid lists show a black screen.\n\nWindows manages lock on resume; this app never changes your security settings. Third-party savers control their own rendering and multi-monitor behaviour. Configure launches the saver's own settings. Close preview to stop it.\n\nVersion 1.0.3 | C++ / Win32\n© 2026 MorpheusUK. All Rights Reserved.\nGNU General Public License, version 3 (GPL-3.0-only).\nYou may redistribute and modify this program under GPL v3.\nThis program comes with no warranty. See LICENSE.txt in the installation folder for the full terms.\n\nDark mode by ozone10's darkmodelib (MPL-2.0 / MIT).",AppName,MB_OK);break;
+  case IDC_APPHELP:dmlib::darkMessageBoxW(h,L"Add savers to your playback list, then Save. Select Random Screen Saver NG in Windows Screen Saver Settings.\n\nDiscovery scans Windows, System32, SysWOW64, this program's folder, registered current/App Paths savers and your additional folders (not subfolders). Both x86 and x64 savers are supported. Full paths distinguish duplicate names.\n\nWithout timed switching, one saver runs until you return. List order remembers the next saver between sessions; random avoids immediate repeats. Timed switching is suspended when Windows password protection is enabled. Empty or invalid lists show a black screen.\n\nWindows manages lock on resume; this app never changes your security settings. Third-party savers control their own rendering and multi-monitor behaviour. Configure launches the saver's own settings. Close preview to stop it.",AppName,MB_OK);break;
   case IDOK:{BOOL valid=FALSE;UINT minutes=GetDlgItemInt(h,IDC_MINUTES,&valid,FALSE);bool timed=IsDlgButtonChecked(h,IDC_TIMED)==BST_CHECKED;if(timed&&(!valid||minutes<1||minutes>1440)){dmlib::darkMessageBoxW(h,L"Enter a switch time between 1 and 1440 minutes.",AppName,MB_OK|MB_ICONINFORMATION);SetFocus(GetDlgItem(h,IDC_MINUTES));break;}config.timed=timed;if(valid&&minutes>=1&&minutes<=1440)config.minutes=minutes;config.random=SendDlgItemMessageW(h,IDC_ORDER,CB_GETCURSEL,0,0)==0;config.folders=lines(text(h,IDC_FOLDERS));if(!save()){showError(h,GetLastError());break;}configureChild.stop();EndDialog(h,IDOK);break;}
   case IDCANCEL:configureChild.stop();EndDialog(h,IDCANCEL);break;
   } return TRUE;
@@ -235,10 +282,13 @@ int WINAPI wWinMain(HINSTANCE h,HINSTANCE,PWSTR,int) {
  if(arg.rfind(L"/p",0)==0||arg.rfind(L"-p",0)==0)return parent?run(parent):1;
  if(arg.rfind(L"/a",0)==0||arg.rfind(L"-a",0)==0)return 0;
  if(arg!=L"/c"&&arg!=L"-c"&&arg.rfind(L"/c:",0)!=0&&arg.rfind(L"-c:",0)!=0)return 1;
- auto hr=CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED);INITCOMMONCONTROLSEX controls{sizeof controls,ICC_STANDARD_CLASSES};InitCommonControlsEx(&controls);dmlib::initDarkMode();
+ auto hr=CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED);INITCOMMONCONTROLSEX controls{sizeof controls,ICC_STANDARD_CLASSES|ICC_LINK_CLASS};InitCommonControlsEx(&controls);dmlib::initDarkMode();
  WNDCLASSW host{};host.lpfnWndProc=DefWindowProcW;host.hInstance=instance;host.lpszClassName=L"RSSNGPreviewHost";host.hbrBackground=static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH));RegisterClassW(&host);
  auto result=DialogBoxParamW(instance,MAKEINTRESOURCEW(IDD_CONFIG),IsWindow(parent)?parent:nullptr,ConfigProc,0);if(SUCCEEDED(hr))CoUninitialize();return result==-1?1:0;
 }
+
+
+
 
 
 

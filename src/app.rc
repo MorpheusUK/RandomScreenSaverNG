@@ -2,15 +2,16 @@
 // © 2026 MorpheusUK. All Rights Reserved.
 #pragma code_page(65001)
 #include <windows.h>
+#include <commctrl.h>
 #include "resource.h"
 LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_UK
+IDI_APP ICON "app.ico"
 IDD_CONFIG DIALOGEX 0, 0, 630, 408
 STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
 CAPTION "Random Screen Saver NG"
 FONT 9, "Segoe UI"
 BEGIN
  LTEXT "SCREEN SAVERS", -1, 14, 12, 230, 12
- LTEXT "Version 1.0.3  |  © 2026 MorpheusUK. All Rights Reserved.", -1, 250, 12, 364, 12, SS_RIGHT
  LTEXT "Available on this computer", -1, 14, 33, 255, 12
  LTEXT "Your playback list", -1, 342, 33, 272, 12
  LISTBOX IDC_AVAILABLE, 14, 49, 255, 150, LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_HSCROLL | WS_TABSTOP | WS_BORDER
@@ -38,6 +39,7 @@ BEGIN
  COMBOBOX IDC_THEME, 418, 318, 196, 65, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
  LTEXT "Windows controls password protection and lock on resume.", -1, 342, 348, 272, 22
  PUSHBUTTON "Help", IDC_APPHELP, 14, 378, 65, 22
+ PUSHBUTTON "About", IDC_APPABOUT, 86, 378, 65, 22
  DEFPUSHBUTTON "Save", IDOK, 456, 378, 75, 22
  PUSHBUTTON "Cancel", IDCANCEL, 539, 378, 75, 22
 END
@@ -50,9 +52,25 @@ BEGIN
  LTEXT "Some third-party savers do not support embedded preview.", -1, 10, 266, 355, 16
  DEFPUSHBUTTON "Close", IDCANCEL, 375, 264, 75, 22
 END
+IDD_ABOUT DIALOGEX 0, 0, 380, 256
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "About Random Screen Saver NG"
+FONT 9, "Segoe UI"
+BEGIN
+ LTEXT "Random Screen Saver NG", IDC_ABOUTTITLE, 12, 12, 356, 25, SS_CENTER
+ CONTROL "", IDC_ABOUTICON, "Static", SS_ICON | SS_REALSIZECONTROL | SS_CENTERIMAGE, 166, 44, 48, 32
+ LTEXT "Version 1.0.4", IDC_ABOUTVERSION, 12, 88, 356, 16, SS_CENTER
+ LTEXT "© 2026 MorpheusUK. All Rights Reserved.", IDC_ABOUTCOPYRIGHT, 12, 108, 356, 14, SS_CENTER
+ LTEXT "Website:", IDC_WEBSITELABEL, 12, 128, 40, 16
+ CONTROL "<a href=""https://github.com/MorpheusUK/RandomScreenSaverNG"">https://github.com/MorpheusUK/RandomScreenSaverNG</a>", IDC_WEBSITE, "SysLink", WS_TABSTOP | LWS_USEVISUALSTYLE, 56, 128, 312, 16
+ LTEXT "Licensed under the GNU General Public License\nversion 3.0 (GPL-3.0-only).", IDC_ABOUTLICENSE, 12, 152, 356, 24, SS_CENTER
+ LTEXT "This software comes with no warranty.\nSee LICENSE.txt in the installation folder.", IDC_ABOUTWARRANTY, 12, 180, 356, 24, SS_CENTER
+ LTEXT "Includes darkmodelib\nunder MPL-2.0 / MIT.", IDC_ABOUTCREDITS, 12, 208, 356, 24, SS_CENTER
+ DEFPUSHBUTTON "OK", IDOK, 152, 230, 76, 20
+END
 1 VERSIONINFO
-FILEVERSION 1,0,3,0
-PRODUCTVERSION 1,0,3,0
+FILEVERSION 1,0,4,0
+PRODUCTVERSION 1,0,4,0
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_APP
 BEGIN
@@ -64,9 +82,9 @@ BEGIN
    VALUE "LegalCopyright", "© 2026 MorpheusUK. All Rights Reserved."
    VALUE "Comments", "Licensed under the GNU General Public License, version 3 (GPL-3.0-only)."
    VALUE "FileDescription", "Random Screen Saver NG"
-   VALUE "FileVersion", "1.0.3"
+   VALUE "FileVersion", "1.0.4"
    VALUE "ProductName", "Random Screen Saver NG"
-   VALUE "ProductVersion", "1.0.3"
+   VALUE "ProductVersion", "1.0.4"
    VALUE "OriginalFilename", "RandomScreenSaverNG.scr"
   END
  END
@@ -79,6 +97,7 @@ STRINGTABLE
 BEGIN
  1 "Random Screen Saver NG"
 END
+
 
 
 

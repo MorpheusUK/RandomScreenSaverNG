@@ -3,9 +3,10 @@
 [Setup]
 AppId={{7F918528-E68A-42BA-926E-13C73A52AA22}
 AppName=Random Screen Saver NG
-AppVersion=1.0.3
+AppVersion=1.0.4
 AppPublisher=MorpheusUK
 AppCopyright=© 2026 MorpheusUK. All Rights Reserved.
+SetupIconFile=..\src\app.ico
 LicenseFile=..\LICENSE
 DefaultDirName={autopf}\Random Screen Saver NG
 DefaultGroupName=Random Screen Saver NG
@@ -18,7 +19,7 @@ WizardStyle=modern dynamic
 Compression=lzma2
 SolidCompression=yes
 OutputDir=..\dist
-OutputBaseFilename=RandomScreenSaverNG-1.0.3-x64-Setup
+OutputBaseFilename=RandomScreenSaverNG-1.0.4-x64-Setup
 CloseApplications=yes
 UninstallDisplayIcon={app}\RandomScreenSaverNG.scr
 [Files]
@@ -27,7 +28,7 @@ Source: "..\dist\RandomScreenSaverNG.scr"; DestDir: "{sys}"; Flags: ignoreversio
 Source: "..\dist\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\docs\*"; DestDir: "{app}\docs"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\dist\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\dist\RandomScreenSaverNG-1.0.3-source.zip"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\dist\RandomScreenSaverNG-1.0.4-source.zip"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\darkmodelib-LICENSE*.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\darkmodelib-source.zip"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
@@ -50,6 +51,7 @@ begin
     end;
   end;
 end;
+
 
 
 

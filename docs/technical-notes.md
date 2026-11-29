@@ -67,7 +67,7 @@ Settings are written using a temporary file followed by replacement. Cancel disc
 
 `test.ps1` builds the application, runs the Microsoft C++ unit test framework suite, and runs the native integration executable. A failing build or test causes the script to fail.
 
-The unit suite covers multi-chunk content comparison, same-size different files, missing and locked files, duplicate order, unavailable paths, Unicode settings, saved-list migration, invalid persisted options, folder parsing, failed launches, display names and fallback names, and bulk selection. It uses data under `build/unit-state` and does not launch third-party savers.
+The unit suite covers multi-chunk content comparison, same-size different files, missing and locked files, duplicate order, unavailable paths, Unicode settings, saved-list migration, invalid persisted options, folder parsing, failed launches, display names and fallback names, bulk selection, and the About dialog branding, icons, link, and light/dark themes. It uses data under `build/unit-state` and does not launch third-party savers.
 
 Integration checks cover x64 output, self exclusion, invalid-file filtering, settings persistence, discovery, duplicate migration, list operations, x86/x64 child launching, and job cleanup. They require Windows' built-in `System32\scrnsave.scr` and `SysWOW64\scrnsave.scr` and use settings under `build/test-state`. They do not change the user's Windows screen saver settings.
 
@@ -78,3 +78,6 @@ Framework results are written to `build/test-results/unit-tests.trx`. The tests 
 `build.ps1` produces the saver, installer, license files, dependency source archive, and versioned complete source archive in `dist/`. The complete archive includes application and dependency source, project files, tests, documentation, and build/installation scripts.
 
 Supply the corresponding source archive with binary releases. The installer includes it and the license notices. The project's GPL v3 terms and darkmodelib's existing MPL-2.0/MIT notices are retained; no third-party savers are included.
+
+The application icon is included at `src/app.ico`. To recreate its multi-resolution frames from the vector drawing, run `tools/generate-icon.ps1`. The same icon is embedded in the application and Inno Setup installer.
+
